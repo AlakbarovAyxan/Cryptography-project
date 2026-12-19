@@ -1,0 +1,33 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Generated data
+/data/*
+!/data/.gitkeep
+!/data/benchmarks/
+/data/benchmarks/*
+!/data/benchmarks/run-20261218T161225Z-68b22eb8/
+!/data/benchmarks/run-20261218T161225Z-68b22eb8/**
+
+# Packaging and tooling
+build/
+dist/
+*.egg-info/
+.ruff_cache/

@@ -1,0 +1,14 @@
+{
+  "repetitions": 30,
+  "warmups": 5,
+  "tree_sizes": [
+    100,
+    1000,
+    10000
+  ],
+  "amortization_counts": [
+    1,
+    10,
+    100
+  ]
+}
