@@ -12,16 +12,26 @@ from mtc_lab.application import (
 
 state = get_demo_state(st.session_state)
 now = int(pd.Timestamp.now(tz="UTC").timestamp())
-st.title("Landmark Management")
-st.write(
+st.title("Landmark management", icon=":material/location_on:")
+st.caption(
     "Landmarks name append-only log sizes. Their subtree hashes become trusted "
-    "only after checkpoint and consistency verification."
+    "only after checkpoint and consistency verification. A returning client can reuse "
+    "that trusted subtree information."
 )
 st.warning(
     "Uploaded evidence cannot add or replace trusted subtrees. "
     "Trust configuration is local to this in-memory session."
 )
-if st.button("Allocate landmark for current log", key="allocate_landmark"):
+with st.container(border=True):
+    st.subheader("Allocate a landmark")
+    st.caption("Save authenticated subtree information for the current log size.")
+    allocate = st.button(
+        "Allocate at current tree size",
+        key="allocate_landmark",
+        type="primary",
+        icon=":material/bookmark_add:",
+    )
+if allocate:
     try:
         landmark = allocate_landmark(state, now=now)
         if landmark is None:
@@ -39,34 +49,84 @@ if st.button("Allocate landmark for current log", key="allocate_landmark"):
         st.error(f"Landmark allocation failed: {exc}")
 
 st.subheader("Configured landmark sequence")
-st.table(
-    [
-        {
-            "Number": item.number,
-            "Tree size": item.tree_size,
-            "Expiration (UTC)": pd.to_datetime(item.expiration_time, unit="s", utc=True)
-            if item.expiration_time
-            else "—",
-            "Status": "active" if item.expiration_time > now else "inactive",
-        }
-        for item in state.sequence.landmarks
-    ]
-)
+landmark_rows = [
+    {
+        "Number": item.number,
+        "Tree size": item.tree_size,
+        "Expiration (UTC)": pd.to_datetime(item.expiration_time, unit="s", utc=True)
+        if item.expiration_time
+        else "—",
+        "Status": (
+            "Initial marker"
+            if item.number == 0
+            else "Active"
+            if item.expiration_time > now
+            else "Expired / inactive"
+        ),
+    }
+    for item in state.sequence.landmarks
+]
+if landmark_rows:
+    active_count = sum(
+        item.number > 0 and item.expiration_time > now for item in state.sequence.landmarks
+    )
+    expired_count = sum(
+        item.number > 0 and item.expiration_time <= now for item in state.sequence.landmarks
+    )
+    st.badge(
+        f"{active_count} active",
+        icon=":material/check_circle:" if active_count else ":material/pending:",
+        color="green" if active_count else "gray",
+    )
+    if expired_count:
+        st.badge(
+            f"{expired_count} expired or inactive",
+            icon=":material/history:",
+            color="orange",
+        )
+    if state.sequence.landmarks[0].number == 0:
+        st.badge("Initial log marker", icon=":material/flag:", color="blue")
+    st.dataframe(
+        landmark_rows,
+        hide_index=True,
+        width="stretch",
+        alt="Landmark sequence with tree sizes, expiry times, and activity status",
+    )
+else:
+    st.info("No landmarks have been allocated in this session yet.")
 st.subheader("Trusted subtrees")
 trusted = state.trusted_subtrees.list_active(state.ca_cosigner.ca_id, now=now)
 if trusted:
-    st.table(
+    st.caption(f"{len(trusted)} active trusted subtree(s) under the local demo policy.")
+    st.dataframe(
         [
             {
                 "Landmark": item.landmark_number,
                 "Interval": f"[{item.start}, {item.end})",
-                "Subtree hash": item.subtree_hash.hex(),
+                "Subtree hash": f"{item.subtree_hash.hex()[:18]}…{item.subtree_hash.hex()[-8:]}",
                 "Expiration (UTC)": pd.to_datetime(item.expiration_time, unit="s", utc=True),
                 "Trust policy": item.trust_policy_name,
             }
             for item in trusted
-        ]
+        ],
+        hide_index=True,
+        width="stretch",
+        alt="Active trusted subtrees, their intervals, expiry times, and trust policies",
     )
+    with st.expander("View and copy full trusted subtree hashes"):
+        st.dataframe(
+            [
+                {
+                    "Landmark": item.landmark_number,
+                    "Interval": f"[{item.start}, {item.end})",
+                    "Full subtree hash": item.subtree_hash.hex(),
+                }
+                for item in trusted
+            ],
+            hide_index=True,
+            width="stretch",
+            alt="Full hashes for each locally trusted subtree",
+        )
 else:
     st.info("No trusted subtrees yet. Allocate a landmark from a populated log.")
 
@@ -78,7 +138,12 @@ if state.log.get_tree_size():
         key="landmark_entry",
         format_func=lambda i: f"{i}: {state.labels.get(i, 'Entry')}",
     )
-    if st.button("Create evidence for selected entry", key="create_landmark_evidence"):
+    if st.button(
+        "Create evidence for selected entry",
+        key="create_landmark_evidence",
+        type="primary",
+        icon=":material/package_2:",
+    ):
         try:
             evidence = make_landmark_evidence(state, idx)
             st.session_state["landmark_evidence"] = evidence.to_bytes()

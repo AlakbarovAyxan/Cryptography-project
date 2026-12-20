@@ -48,6 +48,21 @@ def test_certificate_issuance_through_application_page():
     assert any("Entry 0 appended" in item.value for item in app.success)
 
 
+def test_merkle_visualization_tracks_new_entries_and_selected_leaf():
+    app = AppTest.from_file(Path(__file__).parents[1] / "app.py", default_timeout=20).run()
+    app.switch_page("pages/2_Certificate_Issuance.py").run()
+    for name in ("first.example", "second.example", "third.example"):
+        app.text_input[0].set_value(name)
+        app.form_submit_button[0].click().run()
+    app.switch_page("pages/3_Merkle_Tree.py").run()
+    assert not app.exception
+    assert any("Sibling hashes" in item.value for item in app.markdown)
+    assert any("selected inclusion proof reaches" in item.value for item in app.success)
+    app.selectbox[0].select(2).run()
+    assert not app.exception
+    assert app.session_state["mtc_lab_state"].log.get_tree_size() == 3
+
+
 def test_standalone_bundle_upload_and_verification_through_ui():
     app = AppTest.from_file(Path(__file__).parents[1] / "app.py", default_timeout=20).run()
     app.switch_page("pages/2_Certificate_Issuance.py").run()

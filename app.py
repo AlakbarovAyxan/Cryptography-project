@@ -4,7 +4,11 @@ import streamlit as st
 
 from mtc_lab.application import get_demo_state
 
-st.set_page_config(page_title="MTC Lab", page_icon="🌳", layout="wide")
+st.set_page_config(
+    page_title="MTC Lab",
+    page_icon="🔐",
+    layout="wide",
+)
 state = get_demo_state(st.session_state)
 
 page = st.navigation(
@@ -36,7 +40,9 @@ page = st.navigation(
     },
     position="sidebar",
 )
-st.sidebar.title("MTC Lab")
-st.sidebar.caption("Educational Merkle Tree Certificate prototype")
-st.sidebar.caption(f"In-memory log: {state.log.get_tree_size()} entries")
+st.sidebar.title("MTC Lab", icon=":material/security:")
+st.sidebar.caption("Cryptography research workspace")
+st.sidebar.badge("Educational prototype", color="blue")
+st.sidebar.metric("Session log entries", state.log.get_tree_size())
+st.sidebar.caption("Log and trust state stay in this browser session.")
 page.run()
