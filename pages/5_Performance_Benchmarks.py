@@ -230,7 +230,6 @@ if latency_data:
         hover_data=["Measurements"],
     )
     fig = polish_figure(fig, f"Median and P95 · {latency_size:,} entries", height=430)
-    fig.update_layout(legend={"orientation": "h", "x": 0.02, "y": -0.2})
     st.plotly_chart(
         fig,
         width="stretch",
@@ -283,7 +282,7 @@ if amort_rows:
             color_discrete_map=APPROACH_COLORS,
             markers=True,
         )
-        fig = polish_figure(fig, "Average verification cost per certificate", height=350)
+        fig = polish_figure(fig, "Average cost per certificate", height=350)
         st.plotly_chart(
             fig,
             width="stretch",
@@ -299,7 +298,7 @@ if amort_rows:
             color_discrete_map=APPROACH_COLORS,
             markers=True,
         )
-        fig = polish_figure(fig, "Total verification cost across reused certificates", height=350)
+        fig = polish_figure(fig, "Total verification cost", height=350)
         st.plotly_chart(
             fig,
             width="stretch",

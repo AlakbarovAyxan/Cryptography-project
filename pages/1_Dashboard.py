@@ -11,12 +11,6 @@ st.caption(
     "Explore certificate-related log entries, Merkle inclusion proofs, and "
     "authenticated checkpoints in a local research prototype."
 )
-st.warning(
-    "Educational prototype only. MTC Lab does not create X.509 certificates, "
-    "perform browser trust validation, or provide production CA services.",
-    icon=":material/science:",
-)
-
 with st.container(horizontal=True):
     st.metric("Logged entries", snapshot.tree_size, border=True)
     st.metric("Merkle tree size", snapshot.tree_size, border=True)

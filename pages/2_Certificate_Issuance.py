@@ -5,11 +5,6 @@ from mtc_lab.application import get_demo_state, issue_demo_certificate
 state = get_demo_state(st.session_state)
 st.title("Certificate issuance", icon=":material/post_add:")
 st.caption("Add a certificate-related log record and refresh the signed checkpoint.")
-st.info(
-    "This demo creates a log entry containing certificate fields and a subject public-key hash. "
-    "It does not issue a complete X.509 certificate. "
-    "The temporary subject private key is not retained."
-)
 with st.container(border=True):
     st.subheader("Create a log record")
     st.caption(
